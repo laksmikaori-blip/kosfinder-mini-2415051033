@@ -18,7 +18,7 @@ void main() {
     expect(find.text('KosFinder Mini'), findsOneWidget);
     expect(find.text('Kos Melati'), findsOneWidget);
     expect(find.text('Sleman, Yogyakarta'), findsOneWidget);
-    expect(find.text('Rp 750000 / bulan'), findsOneWidget);
+    expect(find.text('Rp 750.000 / bulan'), findsOneWidget);
     expect(find.text('Paviliun Asri'), findsOneWidget);
 
     await tester.tap(find.byIcon(Icons.favorite_border).first);
@@ -41,5 +41,11 @@ void main() {
     await tester.pump();
     expect(find.byType(Card), findsNothing);
     expect(find.text('Kos tidak ditemukan.'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Hapus pencarian'));
+    await tester.pump();
+    expect(find.byType(Card), findsNWidgets(6));
+    expect(find.text('Kos tidak ditemukan.'), findsNothing);
+    expect(find.text('tidak ada'), findsNothing);
   });
 }

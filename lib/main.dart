@@ -22,36 +22,70 @@ class KosFinderApp extends StatelessWidget {
 
 class Kos {
   const Kos({
+    required this.id,
     required this.name,
     required this.location,
     required this.monthlyPrice,
   });
 
+  final String id;
   final String name;
   final String location;
   final int monthlyPrice;
 }
 
 const List<Kos> sampleKos = [
-  Kos(name: 'Kos Melati', location: 'Sleman, Yogyakarta', monthlyPrice: 750000),
   Kos(
+    id: 'kos-melati',
+    name: 'Kos Melati',
+    location: 'Sleman, Yogyakarta',
+    monthlyPrice: 750000,
+  ),
+  Kos(
+    id: 'pondok-damai',
     name: 'Pondok Damai',
     location: 'Lowokwaru, Malang',
     monthlyPrice: 900000,
   ),
-  Kos(name: 'Kos Kenanga', location: 'Coblong, Bandung', monthlyPrice: 1100000),
   Kos(
+    id: 'kos-kenanga',
+    name: 'Kos Kenanga',
+    location: 'Coblong, Bandung',
+    monthlyPrice: 1100000,
+  ),
+  Kos(
+    id: 'griya-mahasiswa',
     name: 'Griya Mahasiswa',
     location: 'Tembalang, Semarang',
     monthlyPrice: 850000,
   ),
   Kos(
+    id: 'kos-anggrek',
     name: 'Kos Anggrek',
     location: 'Sukolilo, Surabaya',
     monthlyPrice: 1000000,
   ),
-  Kos(name: 'Paviliun Asri', location: 'Depok, Sleman', monthlyPrice: 650000),
+  Kos(
+    id: 'paviliun-asri',
+    name: 'Paviliun Asri',
+    location: 'Depok, Sleman',
+    monthlyPrice: 650000,
+  ),
 ];
+
+String _formatRupiah(int amount) {
+  final digits = amount.toString();
+  final groupedDigits = StringBuffer();
+
+  for (var index = 0; index < digits.length; index++) {
+    if (index > 0 && (digits.length - index) % 3 == 0) {
+      groupedDigits.write('.');
+    }
+    groupedDigits.write(digits[index]);
+  }
+
+  return groupedDigits.toString();
+}
 
 class KosListPage extends StatefulWidget {
   const KosListPage({super.key});
@@ -61,8 +95,15 @@ class KosListPage extends StatefulWidget {
 }
 
 class _KosListPageState extends State<KosListPage> {
+  final TextEditingController _searchController = TextEditingController();
   String _searchQuery = '';
-  final Set<String> _favoriteNames = {};
+  final Set<String> _favoriteIds = {};
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
 
   List<Kos> get _filteredKos {
     final query = _searchQuery.trim().toLowerCase();
@@ -77,8 +118,8 @@ class _KosListPageState extends State<KosListPage> {
 
   void _toggleFavorite(Kos kos) {
     setState(() {
-      if (!_favoriteNames.add(kos.name)) {
-        _favoriteNames.remove(kos.name);
+      if (!_favoriteIds.add(kos.id)) {
+        _favoriteIds.remove(kos.id);
       }
     });
   }
@@ -94,11 +135,26 @@ class _KosListPageState extends State<KosListPage> {
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
             child: TextField(
-              decoration: const InputDecoration(
-                labelText: 'Cari nama kos',
-                prefixIcon: Icon(Icons.search),
-                border: OutlineInputBorder(),
-              ),
+              controller: _searchController,
+              decoration:
+                  const InputDecoration(
+                    labelText: 'Cari nama kos',
+                    prefixIcon: Icon(Icons.search),
+                    border: OutlineInputBorder(),
+                  ).copyWith(
+                    suffixIcon: _searchQuery.isEmpty
+                        ? null
+                        : IconButton(
+                            tooltip: 'Hapus pencarian',
+                            onPressed: () {
+                              _searchController.clear();
+                              setState(() {
+                                _searchQuery = '';
+                              });
+                            },
+                            icon: const Icon(Icons.clear),
+                          ),
+                  ),
               onChanged: (value) {
                 setState(() {
                   _searchQuery = value;
@@ -114,7 +170,7 @@ class _KosListPageState extends State<KosListPage> {
                     itemCount: kosList.length,
                     itemBuilder: (context, index) {
                       final kos = kosList[index];
-                      final isFavorite = _favoriteNames.contains(kos.name);
+                      final isFavorite = _favoriteIds.contains(kos.id);
 
                       return Card(
                         margin: const EdgeInsets.only(bottom: 12),
@@ -136,7 +192,7 @@ class _KosListPageState extends State<KosListPage> {
                                     Text(kos.location),
                                     const SizedBox(height: 8),
                                     Text(
-                                      'Rp ${kos.monthlyPrice} / bulan',
+                                      'Rp ${_formatRupiah(kos.monthlyPrice)} / bulan',
                                       style: Theme.of(context)
                                           .textTheme
                                           .titleMedium,
